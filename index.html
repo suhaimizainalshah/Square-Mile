@@ -6,14 +6,14 @@
 <title>Square Mile: from Londinium to Lord Mayor</title>
 <meta name="description" content="An original board game for 1 to 4 players about the City of London: win the wards, reach Guildhall as Sheriff, then gather wisdom on the road to Mansion House. With dice you can shake, sounds, and fun facts about the Roman gates.">
 <meta name="theme-color" content="#8f2a1e">
-<link rel="canonical" href="https://aibenar.dev/square-mile/">
+<link rel="canonical" href="https://aibenar.dev/Square-Mile/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Square Mile: from Londinium to Lord Mayor">
 <meta property="og:description" content="An original board game about the City of London, with a London Museum mode. For 1 to 4 players.">
-<meta property="og:image" content="https://aibenar.dev/square-mile/og-image.jpg">
-<meta property="og:url" content="https://aibenar.dev/square-mile/">
+<meta property="og:image" content="https://aibenar.dev/Square-Mile/og-image.jpg">
+<meta property="og:url" content="https://aibenar.dev/Square-Mile/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -70,6 +70,8 @@ select{border:1.5px solid var(--line);background:var(--surface);color:var(--ink)
 .choice{display:flex;gap:.6rem;align-items:flex-start;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:.7rem .8rem;cursor:pointer}
 .choice input{margin-top:.25rem;accent-color:#8f2a1e}.choice b{display:block}.choice span{font-size:.88rem;color:var(--muted)}
 .choice:has(input:checked){border-color:var(--red);background:var(--red-soft)}
+.combo{border:0;padding:0;margin:0}.combo legend{font-weight:700;margin:.25rem 0 0}
+.cube.pick{cursor:pointer}.cube.pick:hover .face,.cube.pick:focus-visible .face{border-color:var(--red);box-shadow:0 0 0 3px var(--gold)}.cube:focus-visible{outline:none}
 .howto{margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1rem}
 .howto summary{font-weight:700;cursor:pointer}.howto ol{padding-left:1.2rem}.howto li{margin:.35rem 0}
 .note{font-size:.88rem;color:var(--muted)}
@@ -249,13 +251,13 @@ var QM=[
 var COLORS=['var(--p0)','var(--p1)','var(--p2)','var(--p3)'],NAMES=['Scarlet','Ochre','Verdigris','Lapis'];
 var KEY='square-mile-save-v2',PREF='square-mile-prefs-v1';
 var S=null,$=function(id){return document.getElementById(id);},app=$('app');
-var prefs=(function(){try{return Object.assign({dice:'one',sound:true,shake:false,qset:'city'},JSON.parse(localStorage.getItem(PREF)||'{}'));}catch(e){return {dice:'one',sound:true,shake:false,qset:'city'};}})();
+var prefs=(function(){try{return Object.assign({dice:'one',combo:'choose',sound:true,shake:false,qset:'city'},JSON.parse(localStorage.getItem(PREF)||'{}'));}catch(e){return {dice:'one',combo:'choose',sound:true,shake:false,qset:'city'};}})();
 function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify(prefs));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
-var PLAIN={rolls:'roll',wins:'win',finishes:'finish',goes:'go',loses:'lose',calls:'call',answers:'answer',gains:'gain',sets:'set',is:'are',misses:'miss',needs:'need',becomes:'become',moves:'move',uses:'use',chooses:'choose'};
-function grammar(t){return t.replace(/\bYou (rolls|wins|finishes|goes|loses|calls|answers|gains|sets|is|misses|needs|becomes|moves|uses|chooses)\b/g,function(m,v){return 'You '+PLAIN[v];})
+var PLAIN={adds:'add',takes:'take',rolls:'roll',wins:'win',finishes:'finish',goes:'go',loses:'lose',calls:'call',answers:'answer',gains:'gain',sets:'set',is:'are',misses:'miss',needs:'need',becomes:'become',moves:'move',uses:'use',chooses:'choose'};
+function grammar(t){return t.replace(/\bYou (adds|takes|rolls|wins|finishes|goes|loses|calls|answers|gains|sets|is|misses|needs|becomes|moves|uses|chooses)\b/g,function(m,v){return 'You '+PLAIN[v];})
   .replace(/answer well and hurries/g,'answer well and hurry').replace(/(\bYou [^.!]*?) and (becomes|sets|stays|goes|must)\b/g,function(m,a,v){return a+' and '+({becomes:'become',sets:'set',stays:'stay',goes:'go',must:'must'})[v];});}
 function toast(t){var el=$('toast');el.textContent=grammar(t);el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on');},2600);}
 function log(t){S.log.unshift(grammar(t));S.log=S.log.slice(0,60);}
@@ -301,11 +303,19 @@ function rollDice(cb){
   setTimeout(function(){
     if(!two){cb({use:a,a:a});return;}
     if(a===b){buzz([40,40,40]);Snd.play('bell');log(p.name+' rolls double '+a+'s!');cb({use:a+b,a:a,b:b,doubles:true});return;}
+    var combo=S.combo||'choose';
+    if(combo==='sum'){cb({use:a+b,a:a,b:b,how:'adds '+a+' and '+b+' to make '+(a+b)});return;}
+    if(combo==='diff'){var d=Math.abs(a-b);cb({use:d,a:a,b:b,how:'takes the difference of '+a+' and '+b+': '+d});return;}
     if(p.bot){cb({use:botPick(a,b),a:a,b:b});return;}
-    setActions('<div class="row"><button class="btn go" id="u0">Use the '+a+'</button><button class="btn go" id="u1">Use the '+b+'</button></div>','You rolled '+a+' and '+b+'. Which will you use?');
-    $('u0').onclick=function(){mark(0);cb({use:a,a:a,b:b});};$('u1').onclick=function(){mark(1);cb({use:b,a:a,b:b});};$('u0').focus();
+    var done=false;
+    function choose(i){if(done)return;done=true;['d0','d1'].forEach(function(id){var el=$(id);if(el){el.classList.remove('pick');el.removeAttribute('tabindex');el.removeAttribute('role');el.onclick=el.onkeydown=null;}});
+      var el=$('d'+i);if(el)el.classList.add('chosen');Snd.play('click');cb({use:i?b:a,a:a,b:b});}
+    setActions('<div class="row"><button class="btn go" id="u0">Use the '+a+'</button><button class="btn go" id="u1">Use the '+b+'</button></div>','You rolled '+a+' and '+b+'. Tap the die you want to use, or choose below.');
+    $('u0').onclick=function(){choose(0);};$('u1').onclick=function(){choose(1);};
+    [[0,a],[1,b]].forEach(function(x){var el=$('d'+x[0]);if(!el)return;el.classList.add('pick');el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-hidden','false');el.setAttribute('aria-label','Use the '+x[1]);
+      el.onclick=function(e){e.stopPropagation();choose(x[0]);};el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose(x[0]);}};});
+    $('d0').focus();
   },wait);
-  function mark(i){var el=$('d'+i);if(el)el.classList.add('chosen');}
 }
 var trayAction=null;
 function setTray(fn){trayAction=fn||null;var t=$('tray');if(!t)return;t.classList.toggle('ready',!!fn);t.setAttribute('aria-disabled',fn?'false':'true');}
@@ -331,7 +341,9 @@ function setup(){
    '<h2 style="font-size:1.2rem;margin-top:1.5rem">Players</h2><div class="players" id="plist"></div><p class="row"><button class="btn" id="addp">Add a player</button></p>'+
    '<h2 style="font-size:1.2rem;margin-top:1.25rem">Rules</h2><div class="opts-row">'+
    '<label class="choice"><input type="radio" name="dice" value="one"'+(prefs.dice==='one'?' checked':'')+'><div><b>Classic: one die</b><span>Roll and go. Quick and simple.</span></div></label>'+
-   '<label class="choice"><input type="radio" name="dice" value="two"'+(prefs.dice==='two'?' checked':'')+'><div><b>Londinium: two dice</b><span>Roll two and choose which to use. Doubles use both, ring the bells, and bring a bonus.</span></div></label></div>'+
+   '<label class="choice"><input type="radio" name="dice" value="two"'+(prefs.dice==='two'?' checked':'')+'><div><b>Londinium: two dice</b><span>Roll two dice. Doubles ring the bells, use both, and bring a bonus.</span></div></label></div>'+
+   '<fieldset class="combo" id="combo"'+(prefs.dice==='two'?'':' hidden')+'><legend>With two dice, use…</legend><div class="opts-row">'+
+   [['choose','The one you choose','Tap the die you want: a real decision each turn.'],['sum','Both, added together','Faster: totals from 2 to 12.'],['diff','The difference','Slower and trickier: from 0 to 5.']].map(function(o){return '<label class="choice"><input type="radio" name="combo" value="'+o[0]+'"'+(prefs.combo===o[0]?' checked':'')+'><div><b>'+o[1]+'</b><span>'+o[2]+'</span></div></label>';}).join('')+'</div></fieldset>'+
    '<h2 style="font-size:1.2rem;margin-top:1.25rem">Questions</h2><div class="opts-row">'+
    '<label class="choice"><input type="radio" name="qset" value="city"'+(prefs.qset==='city'?' checked':'')+'><div><b>The City</b><span>'+QS.length+' questions on the Square Mile’s history.</span></div></label>'+
    '<label class="choice"><input type="radio" name="qset" value="museum"'+(prefs.qset==='museum'?' checked':'')+'><div><b>London Museum mode</b><span>'+QM.length+' questions on the new museum in Smithfield and its galleries.</span></div></label>'+
@@ -343,7 +355,7 @@ function setup(){
    '<li><b>Win four wards.</b> Either <b>canvass</b> (roll and place that many supporters in free seats) or <b>call a vote</b> in a ward where you hold 2 of its 3 seats, and answer the question. Each ward adds a link to your chain of office: Freeman, Common Councillor, Liveryman, Alderman. Questions get harder as you rise.</li>'+
    '<li><b>The road to Guildhall.</b> As an Alderman, travel from Old Bailey. Red spots ask a question (answer it and dash to the next gold rest spot); dashed spots bring City events. Landing on a rival sends them back to their last rest. At Guildhall, answer to become Sheriff.</li>'+
    '<li><b>The road to Mansion House.</b> On red spots, choose a question’s difficulty for 1, 2 or 3 wisdom. Reach Mansion House with '+WISDOM_NEEDED+' or more and answer one last question to become Lord Mayor.</li>'+
-   '<li><b>Londinium rules.</b> Doubles add a bonus: an extra supporter while canvassing, or 1 wisdom on the road to Mansion House.</li></ol>'+
+   '<li><b>Londinium rules.</b> Roll two dice and use the one you choose (tap it), both added together, or the difference, as set at the start. Doubles always use both, and add a bonus: an extra supporter while canvassing, or 1 wisdom on the road to Mansion House.</li></ol>'+
    '<p class="note">An original game inspired by the City of London’s civic traditions. Not affiliated with the City of London Corporation, the Lord Mayor’s Show or any other game.</p></details></main>';
   var players=(saved&&saved.players)?saved.players.map(function(p){return {name:p.name,bot:p.bot};}):[{name:'You',bot:false},{name:'Alderman Hartley',bot:true}];
   function draw(){
@@ -356,7 +368,8 @@ function setup(){
   }
   draw();
   $('addp').onclick=function(){var bots=['Sheriff Okafor','Deputy Lim','Common Councillor Ahmed'];players.push({name:bots[players.length-2]||'Citizen',bot:true});draw();};
-  document.querySelectorAll('input[name=dice]').forEach(function(r){r.onchange=function(){prefs.dice=r.value;savePrefs();};});
+  document.querySelectorAll('input[name=dice]').forEach(function(r){r.onchange=function(){prefs.dice=r.value;savePrefs();$('combo').hidden=r.value!=='two';};});
+  document.querySelectorAll('input[name=combo]').forEach(function(r){r.onchange=function(){prefs.combo=r.value;savePrefs();};});
   document.querySelectorAll('input[name=qset]').forEach(function(r){r.onchange=function(){prefs.qset=r.value;savePrefs();};});
   $('snd').onchange=function(){prefs.sound=this.checked;savePrefs();if(prefs.sound){Snd.unlock();Snd.play('click');}};
   $('shk').onchange=function(){var box=this;enableShake(box.checked,function(ok){box.checked=ok;});};
@@ -366,9 +379,9 @@ function setup(){
 }
 function start(players){
   S={players:players.map(function(p,i){return {name:(p.name||NAMES[i]).trim().slice(0,20)||NAMES[i],bot:p.bot,c:i,rank:0,wards:[],stage:1,pos:0,lastRest:0,wisdom:0,miss:false};}),
-     seats:WARDS.map(function(){return [];}),owner:WARDS.map(function(){return -1;}),turn:0,phase:'start',budget:0,lastRoll:[1,1],dice:prefs.dice,
+     seats:WARDS.map(function(){return [];}),owner:WARDS.map(function(){return -1;}),turn:0,phase:'start',budget:0,lastRoll:[1,1],dice:prefs.dice,combo:prefs.dice==='two'?prefs.combo:'one',
      qset:prefs.qset,deck:{1:shuffle(poolFor(prefs.qset).filter(function(q){return q[0]===1;})),2:shuffle(poolFor(prefs.qset).filter(function(q){return q[0]===2;})),3:shuffle(poolFor(prefs.qset).filter(function(q){return q[0]===3;}))},log:[],over:false};
-  log('The season begins, with '+(S.dice==='two'?'Londinium rules (two dice)':'classic rules (one die)')+(S.qset==='museum'?' and London Museum questions':S.qset==='both'?' and all the questions':'')+'. '+S.players[0].name+' goes first.');
+  log('The season begins, with '+(S.dice==='two'?'Londinium rules (two dice, '+{choose:'choose one',sum:'added together',diff:'the difference'}[S.combo]+')':'classic rules (one die)')+(S.qset==='museum'?' and London Museum questions':S.qset==='both'?' and all the questions':'')+'. '+S.players[0].name+' goes first.');
   save();render();next();
 }
 function poolFor(set){return set==='museum'?QM:set==='both'?QS.concat(QM):QS;}
@@ -428,6 +441,7 @@ function sideHTML(){
     '<ul class="ladder" aria-label="Chain of office">'+ladder+'</ul>'+
     (p.stage===3?'<p class="note" style="margin:.2rem 0">Wisdom: '+p.wisdom+' of '+WISDOM_NEEDED+'</p><div class="meter" aria-hidden="true"><i style="width:'+Math.min(100,p.wisdom/WISDOM_NEEDED*100)+'%"></i></div>':'')+
     '<div class="tray" id="tray" role="button" tabindex="0" aria-label="The dice: tap to roll when it is your turn" aria-disabled="true" data-hint="'+hint+'">'+cubeHTML('d0')+(S.dice==='two'?cubeHTML('d1'):'')+'</div>'+
+    '<p class="note" style="text-align:center;margin:.2rem 0 0">Rules this season: '+(S.dice==='two'?'two dice, '+{choose:'use the one you choose',sum:'added together',diff:'the difference'}[S.combo||'choose']:'one die')+'</p>'+
     '<p class="sr" aria-live="polite" id="diceread"></p>'+
     '<div class="actions" id="actions"></div><p class="prompt" id="prompt" aria-live="polite"></p>'+
     '<h3 style="font-size:1rem;margin-top:.75rem">Standings</h3><div class="standings">'+standings+'</div>'+
@@ -468,7 +482,8 @@ function canvass(){
   var p=P();setActions('','');
   rollDice(function(r){
     readDice(r);S.budget=r.use+(r.doubles?1:0);S.phase='place';
-    log(p.name+' '+(r.b!=null&&!r.doubles?'uses the '+r.use:'rolls '+r.use)+' to canvass'+(r.doubles?', plus a bonus supporter for doubles':'')+'.');
+    log(p.name+' '+(r.how?r.how:r.b!=null&&!r.doubles?'uses the '+r.use:'rolls '+r.use)+' to canvass'+(r.doubles?', plus a bonus supporter for doubles':'')+'.');
+    if(r.use===0){log('A difference of 0: no supporters this time.');return endTurn();}
     if(!anyFree()){log('No seats are free.');return endTurn();}
     render();promptPlace();
   });
@@ -498,7 +513,8 @@ function travel(){
     if(p.stage===2)dest=Math.min(dest,goal);
     else if(dest>goal)dest=(p.wisdom>=WISDOM_NEEDED)?goal:1+((dest-1)%goal);
     if(r.doubles&&p.stage===3){p.wisdom++;log(p.name+' gains 1 wisdom for doubles.');}
-    log(p.name+' '+(r.b!=null&&!r.doubles?'uses the '+r.use:'rolls '+r.use)+' and moves to '+R[dest][0]+'.');
+    if(r.use===0){log(p.name+' '+r.how+', and stays at '+R[p.pos][0]+'.');return endTurn();}
+    log(p.name+' '+(r.how?r.how:r.b!=null&&!r.doubles?'uses the '+r.use:'rolls '+r.use)+' and moves to '+R[dest][0]+'.');
     walk(dest,function(){landOn();});
   });
 }
@@ -582,7 +598,7 @@ function botTurn(){
     var majors=majorities(p);
     if(majors.length){log(p.name+' calls a vote in '+WARDS[majors[0]][0]+'.');return callVote(majors[0]);}
     return rollDice(function(r){
-      var n=r.use+(r.doubles?1:0);log(p.name+' '+(r.b!=null&&!r.doubles?'uses the '+r.use:'rolls '+r.use)+' to canvass.');
+      var n=r.use+(r.doubles?1:0);log(p.name+' '+(r.how?r.how:r.b!=null&&!r.doubles?'uses the '+r.use:'rolls '+r.use)+' to canvass.');
       for(var k=0;k<n;k++){var best=-1,score=-9;
         WARDS.forEach(function(w,i){if(S.owner[i]>=0||S.seats[i].length>=3)return;var mine=S.seats[i].filter(function(c){return c===p.c;}).length,theirs=S.seats[i].length-mine,sc=(mine===1?5:mine===0?2:-5)-theirs*2+Math.random();if(sc>score){score=sc;best=i;}});
         if(best<0)break;S.seats[best].push(p.c);}

@@ -5,7 +5,7 @@
 An original board game about the City of London, for 1 to 4 players on one device (any of them can be played by the computer).
 Win the City’s wards, rise through the chain of office, reach Guildhall as Sheriff, then gather wisdom on the road to Mansion House.
 
-**Play:** https://aibenar.dev/square-mile/
+**Play:** https://aibenar.dev/Square-Mile/
 
 ## Features
 - **Two rule sets:** *Classic* (one die) and *Londinium* (two dice: choose which to use; doubles use both, ring the bells and bring a bonus).
@@ -31,8 +31,8 @@ Win the City’s wards, rise through the chain of office, reach Guildhall as She
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
 ## Publishing on aibenar.dev
-Create a repository named `square-mile`, add these files, and turn on **GitHub Pages** (Settings → Pages → main branch, root).
-It will appear at https://aibenar.dev/square-mile/. Then add it to the home site’s tools list and site maps.
+Create a repository named `Square-Mile`, add these files, and turn on **GitHub Pages** (Settings → Pages → main branch, root).
+It will appear at https://aibenar.dev/Square-Mile/. Then add it to the home site’s tools list and site maps.
 
 ## A note on originality
 Square Mile is an original game inspired by the City of London’s civic traditions, which are public history. Its name, rules,

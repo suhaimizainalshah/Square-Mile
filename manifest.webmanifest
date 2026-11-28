@@ -1,0 +1,24 @@
+{
+  "name": "Square Mile: from Londinium to Lord Mayor",
+  "short_name": "Square Mile",
+  "description": "An original board game about the City of London, with a London Museum mode, for 1 to 4 players.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2eee7",
+  "theme_color": "#8f2a1e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

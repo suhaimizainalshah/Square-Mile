@@ -1,6 +1,6 @@
 /* Lets Square Mile open and play without a connection, once it has been visited. */
-const CACHE = 'square-mile-v4';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
+const CACHE = 'square-mile-v5';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './assets/roundel-96.webp', './assets/roundel-360.webp', './assets/banner-1600.webp',
   './fonts/cinzel-latin-600-normal.woff2', './fonts/cinzel-latin-700-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

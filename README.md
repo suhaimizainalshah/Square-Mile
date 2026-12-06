@@ -7,6 +7,8 @@ Win the City’s wards, rise through the chain of office, reach Guildhall as She
 
 **Play:** https://aibenar.dev/Square-Mile/
 
+An educational game, not a visitor guide: museum displays and opening details change, so check before a visit.
+
 ## Features
 - **Two rule sets:** *Classic* (one die) and *Londinium* (two dice: choose which to use; doubles use both, ring the bells and bring a bonus).
 - **3D dice** that tumble and land on the result. **Tap the dice tray to roll, or shake your phone** (iPhones ask permission first).
@@ -53,3 +55,13 @@ The mosaic logo and banner were made for the game with Google Gemini, from the p
 > no people’s faces.
 
 Suggested sizes: 1200×630 (link previews), 1400×560 (wide banner), 1080×1080 (square, for social media).
+
+## Credits
+
+- **Cinzel typeface** — The Cinzel Project Authors, under the SIL Open Font License 1.1 (see `fonts/OFL-cinzel.txt`).
+- **Mosaic artwork** — the logo and banner were made with Google Gemini; see "Artwork" above for the prompt.
+- **London Museum questions** — drawn from the museum's announcements and press coverage of its opening week.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
